@@ -17,7 +17,7 @@ def run_index(args):
     encoder = Encoder(args.model, args.device)
     print(f"Model {encoder.model_id} (version {encoder.revision}) on {encoder.device}")
     meta = build_index(args.videos, args.out, encoder, args.fps, args.batch_size,
-                       use_crops=not args.no_crops)
+                       use_crops=args.crops)
     print(f"Indexed {meta['frames']} frames ({meta['vectors']} vectors) in {meta['indexing_seconds']} s "
           f"({meta['embeddings_bytes'] / 1024:.0f} KB) -> {args.out}")
 
@@ -52,7 +52,8 @@ def main():
     p.add_argument("--videos", required=True)
     p.add_argument("--out", required=True)
     p.add_argument("--fps", type=float, default=2.0, help="frames sampled per second")
-    p.add_argument("--no-crops", action="store_true", help="full frames only, as in Checkpoint 1")
+    p.add_argument("--crops", action="store_true",
+                   help="also index 8 zoomed-in crops per frame (slower, did not help in our tests)")
     p.add_argument("--model", default=DEFAULT_MODEL)
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--device", default="auto")

@@ -7,7 +7,8 @@ import torch
 from huggingface_hub import try_to_load_from_cache
 from transformers import AutoImageProcessor, AutoModel, AutoTokenizer
 
-DEFAULT_MODEL = "google/siglip2-base-patch16-256"
+DEFAULT_MODEL = "google/siglip2-base-patch16-384"
+CHECKPOINT_1_MODEL = "google/siglip2-base-patch16-256"
 BASELINE_MODEL = "openai/clip-vit-base-patch16"
 
 # "Find the bus" -> "the bus". The command word describes the user, not the picture.

@@ -1,7 +1,7 @@
 """Compare two indexes on the same queries: accuracy, ranks, cost and a picture.
 
-    python compare.py --videos videos --queries queries_all.json --key answer_key.json \
-        --before index_baseline --after index --out stage2 --show Q11 Q12 Q13
+    python compare.py --videos videos --queries queries.json --key answer_key.json \
+        --before index_baseline --after index --out stage2/final --show Q11 Q12 Q13
 """
 import argparse
 import json
@@ -47,16 +47,15 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     indexes = {"Before": load_index(args.before), "After": load_index(args.after)}
-    info = indexes["After"][1]
-    if indexes["Before"][1]["model_id"] != info["model_id"]:
-        raise SystemExit("Both indexes must use the same model.")
-    encoder = Encoder(info["model_id"], revision=info["revision"])
-    text = encoder.encode_texts([q["text"] for q in queries])
+    # Each index is searched with the model that built it.
+    encoders = {name: Encoder(meta["model_id"], revision=meta["revision"])
+                for name, (_, meta) in indexes.items()}
+    texts = {name: e.encode_texts([q["text"] for q in queries]) for name, e in encoders.items()}
 
     # 1. The best answer, and the rank of the first correct frame, for every query.
     results = {}
     for name, (matrix, meta) in indexes.items():
-        scores, crops = score_frames(matrix, meta, text)
+        scores, crops = score_frames(matrix, meta, texts[name])
         for q, row, crop in zip(queries, scores, crops):
             order = (-row).argsort(kind="stable")
             rank = next((i + 1 for i, f in enumerate(order) if is_correct(meta, f, key[q["id"]])), None)
@@ -77,29 +76,31 @@ def main():
     lines += ["", f"**Correct: {totals[0]} of {len(queries)} before, {totals[1]} of {len(queries)} after.**"]
 
     # 2. Cost.
-    lines += ["", "## Cost", "", f"Device: {encoder.device}", "",
-              "| | Frames | Vectors | Indexing (s) | Vectors on disk (MB) | Warm query (ms) |",
-              "|---|---|---|---|---|---|"]
+    lines += ["", "## Cost", "", f"Device: {encoders['After'].device}", "",
+              "| | Model | Frames | Vectors | Indexing (s) | Vectors on disk (MB) | Warm query (ms) |",
+              "|---|---|---|---|---|---|---|"]
     for name, (matrix, meta) in indexes.items():
+        encoder = encoders[name]
         search(matrix, meta, encoder, queries[:1])  # warm-up
         timings = []
         for q in queries * 3:
             start = time.perf_counter()
             search(matrix, meta, encoder, [q])
             timings.append((time.perf_counter() - start) * 1000)
-        lines.append(f"| {name} | {meta['frames']} | {len(matrix)} | {meta['indexing_seconds']} | "
+        lines.append(f"| {name} | {meta['model_id']} | {meta['frames']} | {len(matrix)} | {meta['indexing_seconds']} | "
                      f"{matrix.nbytes / 1e6:.1f} | {statistics.median(timings):.1f} |")
 
-    # 3. Other ways to combine the views, on the same index.
-    lines += ["", "## Ways to combine the scores (After index)", "", "| Method | Correct | Wrong |",
-              "|---|---|---|"]
+    # 3. Other ways to combine the views, on the same index (only if it has crops).
     matrix, meta = indexes["After"]
-    for method in ("full", "crop", "average"):
-        scores, _ = score_frames(matrix, meta, text, method)
-        wrong = [q["id"] for q, row in zip(queries, scores)
-                 if not is_correct(meta, int(row.argmax()), key[q["id"]])]
-        lines.append(f"| {method}{' (used)' if method == 'average' else ''} | "
-                     f"{len(queries) - len(wrong)} of {len(queries)} | {', '.join(wrong) or 'none'} |")
+    if len(matrix) > meta["frames"]:
+        lines += ["", "## Ways to combine the scores (After index)", "", "| Method | Correct | Wrong |",
+                  "|---|---|---|"]
+        for method in ("full", "crop", "average"):
+            scores, _ = score_frames(matrix, meta, texts["After"], method)
+            wrong = [q["id"] for q, row in zip(queries, scores)
+                     if not is_correct(meta, int(row.argmax()), key[q["id"]])]
+            lines.append(f"| {method}{' (used)' if method == 'average' else ''} | "
+                         f"{len(queries) - len(wrong)} of {len(queries)} | {', '.join(wrong) or 'none'} |")
     report = "\n".join(lines) + "\n"
     (out / "comparison.md").write_text(report, encoding="utf-8")
     print(report)

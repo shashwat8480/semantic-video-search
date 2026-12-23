@@ -1,6 +1,6 @@
-"""Checkpoint 1: compare models and sampling rates, using full frames only.
+"""Compare models and sampling rates, using full frames only.
 
-    python experiments.py --videos videos --queries queries.json --key answer_key.json --out results.md
+    python experiments.py --videos videos --queries queries.json --key answer_key.json --out stage1/results.md
 """
 import argparse
 import json
@@ -9,7 +9,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from encoder import BASELINE_MODEL, DEFAULT_MODEL, Encoder
+from encoder import BASELINE_MODEL, CHECKPOINT_1_MODEL, Encoder
 from index_store import build_index, load_index, search
 
 
@@ -22,7 +22,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("videos", "queries", "key", "out"):
         parser.add_argument(f"--{name}", required=True)
-    parser.add_argument("--models", nargs="+", default=[BASELINE_MODEL, DEFAULT_MODEL])
+    parser.add_argument("--models", nargs="+", default=[BASELINE_MODEL, CHECKPOINT_1_MODEL])
     parser.add_argument("--fps", nargs="+", type=float, default=[1.0, 2.0, 4.0])
     parser.add_argument("--device", default="auto")
     args = parser.parse_args()

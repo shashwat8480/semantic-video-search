@@ -1,6 +1,7 @@
 """Build the index, save it, load it, and search it.
 
-Each frame is stored as one or more "views": the full frame first, then its crops.
+Each frame is stored as one or more "views": the full frame first, then its crops if they
+are switched on. With no crops, the score is just the full-frame similarity.
 """
 import json
 import sys
@@ -13,7 +14,7 @@ from crops import crop_boxes
 from frames import list_videos, sample_frames
 
 
-def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=True):
+def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=False):
     start = time.perf_counter()
     vectors, video_ids, times, view_counts, boxes_by_video = [], [], [], [], {}
 

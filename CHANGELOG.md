@@ -6,6 +6,7 @@
 - Exact model weights version saved with the index.
 
 ## Checkpoint 2
-- Each frame is also indexed as 8 overlapping crops, so small objects are easier to find.
-- Score = average of the full frame and its best crop. `--no-crops` gives the Checkpoint 1 behaviour.
-- Added `compare.py` (before and after) and a small-object test.
+- Default model input is now 384x384 instead of 256x256 (10 of 13 correct, was 9 of 13).
+- Tried 8 overlapping crops per frame. Rejected: 8 of 13 and 6.8 times slower indexing. Kept as `--crops`.
+- Added `compare.py` for before and after, and an automated small-object test.
+- Checkpoint 1 outputs moved to `stage1/`. `queries.json` now holds all 13 queries.

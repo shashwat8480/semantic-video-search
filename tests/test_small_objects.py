@@ -10,19 +10,23 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from crops import crop_boxes
+from encoder import DEFAULT_MODEL
 from index_store import build_index, load_index, search
 
 
 class RedDetector:
-    """Shrinks each image to 256x256 and averages 16x16 blocks, like the real model's input.
+    """Shrinks each image to a square and averages 16x16 blocks, like the real model's input.
     Its score for any query is the redness of the reddest block."""
     model_id, revision, device = "stand-in", None, "cpu"
+
+    def __init__(self, input_size=256):
+        self.size = input_size
 
     def encode_images(self, images):
         vectors = []
         for image in images:
-            small = np.asarray(image.resize((256, 256), Image.BOX), dtype=np.float32) / 255
-            blocks = small.reshape(16, 16, 16, 16, 3).mean(axis=(1, 3))
+            small = np.asarray(image.resize((self.size, self.size), Image.BOX), dtype=np.float32) / 255
+            blocks = small.reshape(self.size // 16, 16, self.size // 16, 16, 3).mean(axis=(1, 3))
             red = np.clip(blocks[..., 0] - blocks[..., 1:].mean(-1), 0, 1).max()
             vectors.append([red, np.sqrt(1 - red ** 2)])
         return np.array(vectors, dtype=np.float32)
@@ -42,24 +46,33 @@ def make_video(path):
             if i < 10:
                 picture[:, :960] = (151, 123, 123)
             else:
-                picture[500:545, 150:172] = (230, 20, 20)  # about the size of the fire hydrant
+                picture[500:545, 100:122] = (230, 20, 20)  # about the size of the fire hydrant
             out.mux(stream.encode(av.VideoFrame.from_ndarray(picture, "rgb24")))
         out.mux(stream.encode())
 
 
-class CropTests(unittest.TestCase):
-    def test_tiny_object_is_found_only_with_crops(self):
-        with tempfile.TemporaryDirectory() as folder:
-            videos = Path(folder) / "videos"
-            videos.mkdir()
-            make_video(videos / "V9.mp4")
-            found = {}
-            for use_crops in (False, True):
-                build_index(videos, Path(folder) / "index", RedDetector(), use_crops=use_crops)
-                matrix, meta = load_index(Path(folder) / "index")
-                found[use_crops] = search(matrix, meta, RedDetector(), [{"id": "q", "text": "red"}])[0]
-        self.assertLess(found[False]["time_s"], 1.0)  # full frame only: fooled by the wall
-        self.assertGreaterEqual(found[True]["time_s"], 1.0)  # with crops: finds the object
+class SmallObjectTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.videos = Path(self.folder.name) / "videos"
+        self.videos.mkdir()
+        make_video(self.videos / "V9.mp4")
+
+    def find(self, input_size, use_crops=False):
+        index, model = Path(self.folder.name) / "index", RedDetector(input_size)
+        build_index(self.videos, index, model, use_crops=use_crops)
+        return search(*load_index(index), model, [{"id": "q", "text": "red"}])[0]["time_s"]
+
+    def test_larger_input_finds_the_tiny_object(self):
+        self.assertLess(self.find(256), 1.0)  # Checkpoint 1 size: fooled by the wall
+        self.assertGreaterEqual(self.find(384), 1.0)  # Checkpoint 2 size: finds the object
+
+    def test_crops_also_find_the_tiny_object(self):
+        self.assertGreaterEqual(self.find(256, use_crops=True), 1.0)
+
+    def test_default_model_uses_the_larger_input(self):
+        self.assertTrue(DEFAULT_MODEL.endswith("-384"))
 
     def test_crops_cover_the_frame_and_overlap(self):
         for width, height in [(1920, 1080), (1920, 1072), (1080, 1920), (640, 480), (500, 500)]:
