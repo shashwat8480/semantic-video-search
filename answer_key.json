@@ -19,5 +19,9 @@
   "Q17": {"video_id": "V1", "ranges": [[0.0, 60.0]]},
   "Q18": {"absent": true},
   "Q19": {"video_id": "V4", "ranges": [[50.7, 51.9]]},
-  "Q20": {"absent": true}
+  "Q20": {"absent": true},
+  "Q21": {"video_id": "V2", "ranges": [[46.5, 60.0]]},
+  "Q22": {"video_id": "V2", "ranges": [[18.5, 22.0]]},
+  "Q23": {"video_id": "V4", "ranges": [[35.7, 60.0]]},
+  "Q24": {"video_id": "V3", "ranges": [[48.5, 55.5]]}
 }
