@@ -1,4 +1,7 @@
-"""Build the index, save it, load it, and search it."""
+"""Build the index, save it, load it, and search it.
+
+Each frame is stored as one or more "views": the full frame first, then its crops.
+"""
 import json
 import sys
 import time
@@ -6,24 +9,29 @@ from pathlib import Path
 
 import numpy as np
 
+from crops import crop_boxes
 from frames import list_videos, sample_frames
 
 
-def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16):
+def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=True):
     start = time.perf_counter()
-    vectors, video_ids, times = [], [], []
+    vectors, video_ids, times, view_counts, boxes_by_video = [], [], [], [], {}
 
     for path in list_videos(videos_dir):
         batch, count = [], 0
         try:
             for time_s, image in sample_frames(path, fps):
-                batch.append(image)
+                boxes = crop_boxes(*image.size) if use_crops else []
+                boxes_by_video[path.stem] = boxes
+                views = [image] + [image.crop(box) for box in boxes]
+                batch += views
                 video_ids.append(path.stem)
                 times.append(round(time_s, 3))
+                view_counts.append(len(views))
                 count += 1
-                if len(batch) == batch_size:
-                    vectors.append(encoder.encode_images(batch))
-                    batch = []
+                while len(batch) >= batch_size:
+                    vectors.append(encoder.encode_images(batch[:batch_size]))
+                    batch = batch[batch_size:]
         except Exception as error:  # one damaged video should not stop the rest
             print(f"WARNING: stopped reading {path.name}: {error}", file=sys.stderr)
         if batch:
@@ -33,7 +41,7 @@ def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16):
     if not vectors:
         raise SystemExit("No frames could be read from any video.")
     matrix = np.concatenate(vectors)
-    assert len(matrix) == len(times) == len(video_ids)
+    assert len(times) == len(video_ids) == len(view_counts) and len(matrix) == sum(view_counts)
 
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -41,9 +49,10 @@ def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16):
     size = (out_dir / "embeddings.npy").stat().st_size
     meta = {
         "model_id": encoder.model_id, "revision": encoder.revision, "device": encoder.device,
-        "sample_fps": fps, "frames": len(times), "dimensions": int(matrix.shape[1]),
-        "embeddings_bytes": size, "indexing_seconds": round(time.perf_counter() - start, 2),
-        "video_ids": video_ids, "times_s": times,
+        "sample_fps": fps, "frames": len(times), "vectors": len(matrix),
+        "dimensions": int(matrix.shape[1]), "embeddings_bytes": size,
+        "indexing_seconds": round(time.perf_counter() - start, 2), "crop_boxes": boxes_by_video,
+        "video_ids": video_ids, "times_s": times, "view_counts": view_counts,
     }
     (out_dir / "meta.json").write_text(json.dumps(meta))
     return meta
@@ -53,16 +62,37 @@ def load_index(index_dir):
     index_dir = Path(index_dir)
     if not (index_dir / "meta.json").exists():
         raise SystemExit(f"No index in {index_dir}. Run 'python main.py index' first.")
-    return np.load(index_dir / "embeddings.npy"), json.loads((index_dir / "meta.json").read_text())
+    meta = json.loads((index_dir / "meta.json").read_text())
+    # Checkpoint 1 indexes had one view per frame and did not record it.
+    meta.setdefault("view_counts", [1] * len(meta["times_s"]))
+    return np.load(index_dir / "embeddings.npy"), meta
 
 
-def search(matrix, meta, encoder, queries):
+def score_frames(matrix, meta, text_vectors, method="average"):
+    """Return (score of every frame, best crop number of every frame).
+
+    Vectors have length 1, so the multiplication below gives cosine similarities.
+    method: "full" = full frame only, "crop" = best crop only, "average" = mean of both.
+    """
+    counts = np.array(meta["view_counts"])
+    starts = np.concatenate([[0], np.cumsum(counts)[:-1]])  # where each frame's views begin
+    similarity = text_vectors @ matrix.T  # shape: (queries, views)
+    full = similarity[:, starts].copy()
+    best_crop, crop_number = full.copy(), np.full(full.shape, -1)
+    for views in np.unique(counts[counts > 1]):  # videos can have different crop counts
+        frames = np.flatnonzero(counts == views)
+        crops = similarity[:, starts[frames][:, None] + np.arange(1, views)]
+        best_crop[:, frames] = crops.max(axis=2)
+        crop_number[:, frames] = crops.argmax(axis=2)
+    scores = {"full": full, "crop": best_crop, "average": (full + best_crop) / 2}[method]
+    return scores, crop_number
+
+
+def search(matrix, meta, encoder, queries, method="average"):
     """Return the single best frame for each query."""
     if not queries:
         return []
-    text_vectors = encoder.encode_texts([q["text"] for q in queries])
-    # All vectors have length 1, so this multiplication gives cosine similarity.
-    scores = text_vectors @ matrix.T  # shape: (queries, frames)
+    scores, _ = score_frames(matrix, meta, encoder.encode_texts([q["text"] for q in queries]), method)
     answers = []
     for query, row in zip(queries, scores):
         best = int(row.argmax())

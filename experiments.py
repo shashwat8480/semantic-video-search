@@ -1,4 +1,4 @@
-"""Compare models and sampling rates against the hand-made answer key.
+"""Checkpoint 1: compare models and sampling rates, using full frames only.
 
     python experiments.py --videos videos --queries queries.json --key answer_key.json --out results.md
 """
@@ -34,10 +34,10 @@ def main():
     for model_id in args.models:
         encoder = Encoder(model_id, args.device)
         with tempfile.TemporaryDirectory() as warm:  # first run is slower, so do not time it
-            build_index(args.videos, warm, encoder, 0.2)
+            build_index(args.videos, warm, encoder, 0.2, use_crops=False)
         for fps in args.fps:
             with tempfile.TemporaryDirectory() as folder:
-                build_index(args.videos, folder, encoder, fps)
+                build_index(args.videos, folder, encoder, fps, use_crops=False)
                 matrix, meta = load_index(folder)
             answers = search(matrix, meta, encoder, queries)
             timings = []

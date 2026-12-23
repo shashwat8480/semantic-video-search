@@ -9,7 +9,7 @@ import argparse
 
 from encoder import Encoder
 from frames import frame_at
-from index_store import load_index
+from index_store import load_index, score_frames
 
 
 def main():
@@ -26,7 +26,7 @@ def main():
     text = encoder.encode_texts([args.query])[0]
     frame = frame_at(args.video, args.time)
     full, crop = encoder.encode_images([frame, frame.crop(tuple(args.box))]) @ text
-    scores = matrix @ text
+    scores = score_frames(matrix, meta, text[None], "full")[0][0]  # full frames only
     best = int(scores.argmax())
     print(f"Full frame at {args.time:g} s : {full:.4f}  (rank {(scores > full + 1e-5).sum() + 1} of {len(scores)})")
     print(f"Zoomed-in crop        : {crop:.4f}  (rank {(scores > crop).sum() + 1} of {len(scores)})")

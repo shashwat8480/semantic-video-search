@@ -19,3 +19,13 @@ than one 16x16 block of the model. The clues in the question are too small to se
 - Q05 stays wrong: its problem is the word "bicycle", not size.
 - Risk: Q10 could get worse, because no crop shows the person and the entire block of chairs.
 - Cost: 9 times more vectors, so a 9 times larger index and clearly slower indexing.
+
+# Second prediction, written after the crop result and before running it
+
+Crops scored 8 of 13 against 9 of 13. They moved Q12 and Q13 closer, but broke Q10 by hiding the scene.
+
+**Change:** no crops. Use the same model family with a larger input (384 or 512 instead of 256).
+- Q10 stays correct, because the whole scene is visible.
+- Q12 should improve. Q11 might, but it is a long and detailed question.
+- Q05 and Q13 probably stay wrong, because they depend on time and not on detail.
+- Cost: the same number of vectors, with slower indexing than 256 but faster than crops.
