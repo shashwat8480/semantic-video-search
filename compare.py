@@ -19,18 +19,18 @@ WIDTH, HEIGHT, BAR, TOP = 480, 270, 34, 3
 
 
 def is_correct(meta, frame, key):
-    return (meta["video_ids"][frame] == key["video_id"]
+    return (meta["video_ids"][frame] == key.get("video_id")
             and any(a <= meta["times_s"][frame] <= b for a, b in key["ranges"]))
 
 
-def top_moments(meta, order, gap_s=2.0):
+def top_moments(meta, order, gap_s=2.0, count=TOP):
     """Best frames, skipping any within 2 s of one already chosen (they look the same)."""
     chosen = []
     for frame in order:
         if all(meta["video_ids"][frame] != meta["video_ids"][c]
                or abs(meta["times_s"][frame] - meta["times_s"][c]) >= gap_s for c in chosen):
             chosen.append(int(frame))
-        if len(chosen) == TOP:
+        if len(chosen) == count:
             break
     return chosen
 
