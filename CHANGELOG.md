@@ -10,3 +10,9 @@
 - Tried 8 overlapping crops per frame. Rejected: 8 of 13 and 6.8 times slower indexing. Kept as `--crops`.
 - Added `compare.py` for before and after, and an automated small-object test.
 - Checkpoint 1 outputs moved to `stage1/`. `queries.json` now holds all 13 queries.
+
+## Checkpoint 3
+- `search` can answer `NOT_FOUND`. A second model checks the top 3 moments, with a cut-off of 0.38.
+- 16 of 20 correct, was 12 of 20. A query now takes 7.7 s instead of 12 ms. `--no-verify` gives the old behaviour.
+- The index now also stores small pictures of the frames, so old indexes must be built again.
+- Added `calibrate.py`, `evaluate.py`, 30 practice queries and rejection tests.

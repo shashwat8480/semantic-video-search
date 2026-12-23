@@ -4,6 +4,7 @@ Each frame is stored as one or more "views": the full frame first, then its crop
 are switched on. With no crops, the score is just the full-frame similarity.
 """
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -14,9 +15,19 @@ from crops import crop_boxes
 from frames import list_videos, sample_frames
 
 
-def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=False):
+FRAME_WIDTH = 1280  # saved pictures for the second check are shrunk to this size
+
+
+def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=False,
+                save_frames=False):
     start = time.perf_counter()
     vectors, video_ids, times, view_counts, boxes_by_video = [], [], [], [], {}
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(out_dir / "frames", ignore_errors=True)
+    if save_frames:
+        (out_dir / "frames").mkdir()
 
     for path in list_videos(videos_dir):
         batch, count = [], 0
@@ -26,6 +37,10 @@ def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=
                 boxes_by_video[path.stem] = boxes
                 views = [image] + [image.crop(box) for box in boxes]
                 batch += views
+                if save_frames:
+                    small = image.copy()
+                    small.thumbnail((FRAME_WIDTH, FRAME_WIDTH))
+                    small.save(frame_file(out_dir, len(times)), quality=90)
                 video_ids.append(path.stem)
                 times.append(round(time_s, 3))
                 view_counts.append(len(views))
@@ -44,8 +59,6 @@ def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=
     matrix = np.concatenate(vectors)
     assert len(times) == len(video_ids) == len(view_counts) and len(matrix) == sum(view_counts)
 
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
     np.save(out_dir / "embeddings.npy", matrix)
     size = (out_dir / "embeddings.npy").stat().st_size
     meta = {
@@ -57,6 +70,10 @@ def build_index(videos_dir, out_dir, encoder, fps=2.0, batch_size=16, use_crops=
     }
     (out_dir / "meta.json").write_text(json.dumps(meta))
     return meta
+
+
+def frame_file(index_dir, number):
+    return Path(index_dir) / "frames" / f"{number:06d}.jpg"
 
 
 def load_index(index_dir):
@@ -87,6 +104,18 @@ def score_frames(matrix, meta, text_vectors, method="average"):
         crop_number[:, frames] = crops.argmax(axis=2)
     scores = {"full": full, "crop": best_crop, "average": (full + best_crop) / 2}[method]
     return scores, crop_number
+
+
+def top_moments(meta, order, count, gap_s=2.0):
+    """Best frames, skipping any within 2 s of one already chosen (they look the same)."""
+    chosen = []
+    for frame in order:
+        if all(meta["video_ids"][frame] != meta["video_ids"][c]
+               or abs(meta["times_s"][frame] - meta["times_s"][c]) >= gap_s for c in chosen):
+            chosen.append(int(frame))
+        if len(chosen) == count:
+            break
+    return chosen
 
 
 def search(matrix, meta, encoder, queries, method="average"):

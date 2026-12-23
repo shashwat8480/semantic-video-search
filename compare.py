@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from encoder import Encoder
 from frames import frame_at, list_videos
-from index_store import load_index, score_frames, search
+from index_store import load_index, score_frames, search, top_moments
 
 WIDTH, HEIGHT, BAR, TOP = 480, 270, 34, 3
 
@@ -21,18 +21,6 @@ WIDTH, HEIGHT, BAR, TOP = 480, 270, 34, 3
 def is_correct(meta, frame, key):
     return (meta["video_ids"][frame] == key.get("video_id")
             and any(a <= meta["times_s"][frame] <= b for a, b in key["ranges"]))
-
-
-def top_moments(meta, order, gap_s=2.0, count=TOP):
-    """Best frames, skipping any within 2 s of one already chosen (they look the same)."""
-    chosen = []
-    for frame in order:
-        if all(meta["video_ids"][frame] != meta["video_ids"][c]
-               or abs(meta["times_s"][frame] - meta["times_s"][c]) >= gap_s for c in chosen):
-            chosen.append(int(frame))
-        if len(chosen) == count:
-            break
-    return chosen
 
 
 def main():
@@ -121,7 +109,7 @@ def main():
         for r, name in enumerate(indexes):
             meta, (order, _, row, crop) = indexes[name][1], results[name, q["id"]]
             top = y + BAR + r * (HEIGHT + BAR)
-            for c, f in enumerate(top_moments(meta, order)):
+            for c, f in enumerate(top_moments(meta, order, TOP)):
                 video, time_s = meta["video_ids"][f], meta["times_s"][f]
                 image = frame_at(paths[video], time_s)
                 if crop[f] >= 0:

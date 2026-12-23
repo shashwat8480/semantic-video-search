@@ -13,6 +13,8 @@ from transformers import AutoModelForImageTextToText, AutoProcessor
 from encoder import COMMAND, pick_device, weights_version
 
 DEFAULT_VERIFIER = "Qwen/Qwen3.5-0.8B"
+CUTOFF = 0.380  # chosen on the 30 practice queries in stage3/calibration_queries.json
+MOMENTS = 3  # how many of SigLIP's best moments are checked per query
 MAX_WIDTH = 1280  # frames are shrunk to this width to save time
 
 QUESTION = ('Description: "{text}"\n'
@@ -58,6 +60,15 @@ class Verifier:
         if answer != answer:  # NaN is the only number not equal to itself
             raise RuntimeError(f"{self.model_id} returned an invalid number on {self.device}.")
         return answer
+
+
+def check_moments(verifier, text, moments, open_frame, cutoff=CUTOFF):
+    """Return (frame number, yes-probability) of the most convincing moment, or None to reject."""
+    answers = [(verifier.probability(open_frame(frame), text), frame) for frame in moments]
+    if not answers:
+        return None
+    best = max(answers, key=lambda a: a[0])  # on a tie, SigLIP's higher-ranked moment wins
+    return (best[1], best[0]) if best[0] >= cutoff else None
 
 
 def main():

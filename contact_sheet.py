@@ -30,13 +30,18 @@ def main():
 
     for i, a in enumerate(answers):
         x, y = (i % COLUMNS) * WIDTH, (i // COLUMNS) * (HEIGHT + CAPTION)
+        caption = "\n".join(textwrap.wrap(text.get(a["id"], ""), 74)[:2])
+        draw.text((x + 10, y + HEIGHT + 34), caption, fill="#444444", font=small)
+        if a["status"] != "FOUND":
+            draw.rectangle((x + 4, y + 4, x + WIDTH - 4, y + HEIGHT - 4), fill="#eeeeee")
+            draw.text((x + WIDTH // 2, y + HEIGHT // 2), "NOT FOUND", fill="#b00020", font=big, anchor="mm")
+            draw.text((x + 10, y + HEIGHT + 4), a["id"], fill="black", font=big)
+            continue
         frame = frame_at(paths[a["video_id"]], a["time_s"])  # read again from the video
         frame.thumbnail((WIDTH, HEIGHT))
         sheet.paste(frame, (x + (WIDTH - frame.width) // 2, y))
         draw.text((x + 10, y + HEIGHT + 4), f"{a['id']}   {a['video_id']} @ {a['time_s']:.2f} s   "
                   f"score {a['score']:.3f}", fill="black", font=big)
-        caption = "\n".join(textwrap.wrap(text.get(a["id"], ""), 74)[:2])
-        draw.text((x + 10, y + HEIGHT + 34), caption, fill="#444444", font=small)
     sheet.save(args.out, quality=88)
     print(f"Saved {args.out}")
 

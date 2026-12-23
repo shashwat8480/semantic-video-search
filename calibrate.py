@@ -14,10 +14,10 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from compare import is_correct, top_moments
+from compare import is_correct
 from encoder import Encoder
 from frames import frame_at, list_videos
-from index_store import load_index, score_frames
+from index_store import load_index, score_frames, top_moments
 from verifier import DEFAULT_VERIFIER, Verifier
 
 SIGNALS = {
@@ -70,7 +70,7 @@ def main():
     if torch.backends.mps.is_available():
         torch.mps.empty_cache()
     for row, s in zip(rows, scores):
-        row["moments"] = top_moments(meta, (-s).argsort(kind="stable"), count=args.top)
+        row["moments"] = top_moments(meta, (-s).argsort(kind="stable"), args.top)
         row["similarity"] = float(s.max())
         row["stand_out"] = float(s.max() - s.mean())
 

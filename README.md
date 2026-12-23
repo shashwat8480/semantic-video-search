@@ -1,6 +1,7 @@
 # Semantic video search
 
-Type a question in plain English and get back the video and the second where it happens.
+Type a question in plain English and get back the video and the second where it happens, or
+`NOT_FOUND` when nothing in the videos matches.
 
 ## Setup
 
@@ -24,6 +25,8 @@ python main.py search --index index --queries queries.json --out answers.json
 Other tools:
 
 ```bash
+python evaluate.py --before stage3/baseline_answers.json --after answers.json --key answer_key.json --out stage3/results.md
+python calibrate.py --videos videos --index index --queries queries.json --key answer_key.json --out stage3
 python compare.py --videos videos --queries queries.json --key answer_key.json --before index_baseline --after index --out stage2/final --show Q10 Q11 Q12 Q13
 python contact_sheet.py --videos videos --queries queries.json --answers answers.json --out contact_sheet.jpg
 python experiments.py --videos videos --queries queries.json --key answer_key.json --out stage1/results.md
@@ -35,7 +38,13 @@ python -m unittest discover tests
 1. **Sample:** take 2 frames per second and keep each frame's real timestamp.
 2. **Encode:** SigLIP 2 turns each frame into a vector (`google/siglip2-base-patch16-384`, 384x384 input).
 3. **Save:** vectors go to `index/embeddings.npy`; video IDs, times and model version go to `index/meta.json`.
-4. **Search:** the question becomes a vector too, and the closest frame wins. This never opens the videos.
+   Each frame is also saved as a small picture, so searching never needs the videos.
+4. **Shortlist:** the question becomes a vector too, and SigLIP 2 picks the 3 closest moments.
+5. **Check:** a small vision-language model (`Qwen/Qwen3.5-0.8B`) looks at each one and says how sure it
+   is that the picture shows everything in the question. The most convincing moment is returned. If none
+   reaches 0.38, the answer is `NOT_FOUND`.
+
+`python main.py search ... --no-verify` skips step 5. It is fast, but always answers `FOUND`.
 
 ## Design choices
 
@@ -50,6 +59,58 @@ python -m unittest discover tests
 - **No vector database:** a few hundred frames need one small matrix multiplication.
 - **Query cleaning:** command words such as "Find" and "Show me" are removed, for any query.
 
+## Results (Checkpoint 3)
+
+20 queries over 4 videos. 16 describe something real and 4 describe something that is not there.
+
+| | Before | After |
+|---|---|---|
+| False matches rejected | 0 of 4 | **4 of 4** |
+| Genuine matches lost (answered `NOT_FOUND`) | 0 of 16 | 2 of 16 |
+| Genuine matches with the right moment | 12 of 16 | 12 of 16 |
+| **All correct** | 12 of 20 | **16 of 20** |
+| Warm query time | 12 ms | 7.7 s |
+
+Every answer: [stage3/results.md](stage3/results.md). MacBook Air M1, `mps`. Indexing took 58.13 s and the
+saved pictures add about 100 MB.
+
+![Answer for each query](contact_sheet.jpg)
+
+### The rejection rule and how we chose it
+
+**Why not a score cut-off?** The missing yellow helmet (Q18) scored 0.145 and the real backpack (Q06) scored
+0.038. Rejecting all four false matches by score alone would also reject 12 of the 16 real ones.
+
+**How we chose:** we wrote 30 practice queries (15 present, 15 absent), separate from the official 20. Each
+cut-off was chosen on the practice queries only, then tested on the official ones.
+
+| Rule | Separation (practice) | Absent rejected (test) | Present kept (test) | Right moment (test) |
+|---|---|---|---|---|
+| SigLIP score | 0.57 | 1 of 4 | 10 of 16 | 7 of 16 |
+| SigLIP score minus the average | 0.50 | 1 of 4 | 5 of 16 | 5 of 16 |
+| Second model, best frame only | 0.86 | 4 of 4 | 12 of 16 | 10 of 16 |
+| **Second model, top 3 moments (used)** | **0.88** | **4 of 4** | **14 of 16** | **12 of 16** |
+
+Separation is the chance that a present query scores above an absent one: 0.5 is a coin flip, 1 is perfect.
+Details: [calibration_Qwen3.5-0.8B.md](stage3/calibration_Qwen3.5-0.8B.md). The prediction was committed first:
+[PREDICTION.md](stage3/PREDICTION.md).
+
+### What got better and worse
+
+- **Fixed:** Q14, Q16, Q18 and Q20 are rejected. Q05 and Q19 now point to the right moment, because the second
+  model preferred a better frame from the shortlist.
+- **Broken:** Q07, the small fire hydrant, is now rejected. Q12 moved from 49.5 s to 52.5 s, just after the
+  person reached for the drinks.
+- **Still wrong:** Q11 was in the wrong video and is now rejected. Q13 is still the wrong moment.
+
+### Limits of this evidence
+
+- The test has only 4 absent queries, so 4 of 4 is encouraging and not a guarantee.
+- The cut-off is fragile. It lies between two practice scores of 0.3799 and 0.3802, and two absent practice
+  queries still scored above it.
+- Practice and test queries use the same four videos, so this tests new questions and not new footage.
+- Queries are over 600 times slower than before.
+
 ## Results (Checkpoint 2)
 
 13 queries over 4 videos, measured on a MacBook Air M1 (2020) using its GPU (`mps`).
@@ -63,7 +124,7 @@ python -m unittest discover tests
 
 Weights version: `f775b65a79762255128c981547af89addcfe0f88`. All 480 frames were indexed at 2 fps.
 
-![Best frame for each query](contact_sheet.jpg)
+![Best frame for each query](stage2/contact_sheet.jpg)
 
 **The miss we examined: Q11**, a person with green shoes bending over a bag. The baseline picked the wrong
 video. At 256x256 the person is about 23 pixels wide and the shoes about 4, less than one 16x16 block.
@@ -89,13 +150,16 @@ Predictions were committed before each run: [PREDICTION.md](stage2/PREDICTION.md
 
 ## What the score means
 
-The score is the cosine similarity between the question and the frame. Higher is a better match.
-It is only for ranking: it is **not** a probability, and scores from different models are not comparable.
+The score is how sure the second model is that the picture shows everything in the question, from 0 to 1. It
+is the chance of "yes" against "no" as its next word. Correct answers here score about 0.4 to 0.7, so it is
+not a calibrated probability of being right. With `--no-verify`, the score is SigLIP's cosine similarity,
+which is only for ranking.
 
 ## Known limits of this version
 
-- It always returns an answer, even when nothing matches.
+- It can reject real matches with small details, such as the fire hydrant.
 - Each frame is judged alone, so words like "after" and "walking left" are not really understood.
+- Checking three pictures takes about 8 seconds per question.
 - Each frame becomes one vector, so very small objects can still be missed.
 
 ## Checkpoint 1: baseline (256x256 input, 2 videos, 5 queries)
@@ -142,10 +206,9 @@ To reproduce it: `python main.py index --model google/siglip2-base-patch16-256 -
 
 ## Answer key
 
-`answer_key.json` holds hand-labelled time ranges for the four clips. Only `experiments.py` and `compare.py`
-use it.
+`answer_key.json` holds hand-labelled time ranges for the four clips. `main.py` never reads it.
 
 ## Credits
 
 Footage: MEVA dataset, CC BY 4.0. See [CREDIT.txt](CREDIT.txt).
-Models: [SigLIP 2](https://arxiv.org/abs/2502.14786) and [CLIP](https://arxiv.org/abs/2103.00020), through Hugging Face Transformers.
+Models: [SigLIP 2](https://arxiv.org/abs/2502.14786), [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B) and [CLIP](https://arxiv.org/abs/2103.00020), through Hugging Face Transformers.

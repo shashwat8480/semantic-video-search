@@ -12,3 +12,11 @@
 - **Check:** Compared both versions on all 13 queries. Crops scored 8 of 13 against 9, and broke Q10.
 - **Decision:** Rejected the crops and tested a larger input instead. Chose 384x384 (10 of 13) over 512x512
   (9 of 13), knowing that one query is weak evidence.
+
+## Checkpoint 3
+- **Instruction:** Find a way to answer NOT_FOUND, choosing the rule on practice queries and not on the official ones.
+- **Check:** Compared four rules. SigLIP score cut-offs rejected 1 of 4 absent queries. A second model that
+  checks the top 3 moments rejected 4 of 4 and kept 14 of 16 real ones.
+- **Decision:** Use the second model, although it is far slower and now wrongly rejects the fire hydrant (Q07).
+- **Agent mistake caught:** in a test with a stand-in model, the agent's first version returned invalid numbers
+  without any error. It now stops with a clear message.
