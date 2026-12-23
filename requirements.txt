@@ -1,0 +1,8 @@
+av>=14.0
+huggingface-hub>=0.26
+numpy>=1.26
+pillow>=10.0
+torch>=2.4
+transformers>=4.49
+sentencepiece>=0.2
+protobuf>=4.0

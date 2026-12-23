@@ -1,0 +1,23 @@
+[
+  {
+    "id": "full",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 33.5,
+    "score": 0.1294
+  },
+  {
+    "id": "no_bicycle",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 56.5,
+    "score": 0.1386
+  },
+  {
+    "id": "pedestrian_only",
+    "status": "FOUND",
+    "video_id": "V2",
+    "time_s": 52.0,
+    "score": 0.1323
+  }
+]

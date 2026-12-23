@@ -1,0 +1,8 @@
+{
+  "note": "Correct time ranges, labelled by watching the clips. Used only by experiments.py to score results. main.py never reads this file.",
+  "Q01": {"video_id": "V1", "ranges": [[0.0, 60.0]]},
+  "Q02": {"video_id": "V2", "ranges": [[13.5, 22.5]]},
+  "Q03": {"video_id": "V2", "ranges": [[28.5, 36.0], [37.0, 38.0]]},
+  "Q04": {"video_id": "V1", "ranges": [[0.0, 60.0]]},
+  "Q05": {"video_id": "V2", "ranges": [[46.0, 60.0]]}
+}
