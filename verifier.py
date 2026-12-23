@@ -13,9 +13,9 @@ from transformers import AutoModelForImageTextToText, AutoProcessor
 from encoder import COMMAND, pick_device, weights_version
 
 DEFAULT_VERIFIER = "Qwen/Qwen3.5-0.8B"
-CUTOFF = 0.380  # chosen on the 30 practice queries in stage3/calibration_queries.json
+CUTOFF = 0.37885  # chosen on the 30 practice queries, for this picture width (see stage4)
 MOMENTS = 3  # how many of SigLIP's best moments are checked per query
-MAX_WIDTH = 1280  # frames are shrunk to this width to save time
+MAX_WIDTH = 960  # pictures are shrunk to this width to save time (was 1280 in Checkpoint 3)
 
 QUESTION = ('Description: "{text}"\n'
             "Does this picture clearly show everything in the description, including the right objects, "
@@ -24,7 +24,8 @@ QUESTION = ('Description: "{text}"\n'
 
 
 class Verifier:
-    def __init__(self, model_id=DEFAULT_VERIFIER, device="auto", revision=None):
+    def __init__(self, model_id=DEFAULT_VERIFIER, device="auto", revision=None, width=MAX_WIDTH):
+        self.width = width  # smaller pictures are faster but lose detail
         self.model_id, self.device = model_id, pick_device(device)
         dtype = torch.float32 if self.device == "cpu" else torch.bfloat16
         self.processor = AutoProcessor.from_pretrained(model_id, revision=revision)
@@ -43,8 +44,8 @@ class Verifier:
     @torch.inference_mode()
     def probability(self, image, text):
         """How sure the model is of "yes" rather than "no", from 0 to 1."""
-        if image.width > MAX_WIDTH:
-            image = image.resize((MAX_WIDTH, round(image.height * MAX_WIDTH / image.width)))
+        if image.width > self.width:
+            image = image.resize((self.width, round(image.height * self.width / image.width)))
         text = COMMAND.sub("", text).strip().rstrip(".")
         messages = [{"role": "user", "content": [
             {"type": "image"}, {"type": "text", "text": QUESTION.format(text=text)}]}]
@@ -83,8 +84,12 @@ def main():
     parser.add_argument("--time", type=float, required=True)
     parser.add_argument("--text", nargs="+", required=True)
     parser.add_argument("--model", default=DEFAULT_VERIFIER)
+    parser.add_argument("--width", type=int, default=MAX_WIDTH)
+    parser.add_argument("--box", type=int, nargs=4, help="zoom in: left top right bottom, in video pixels")
     args = parser.parse_args()
-    verifier, image = Verifier(args.model), frame_at(args.video, args.time)
+    verifier, image = Verifier(args.model, width=args.width), frame_at(args.video, args.time)
+    if args.box:
+        image = image.crop(tuple(args.box))
     print(f"{verifier.model_id} (version {verifier.revision}) on {verifier.device}")
     for text in args.text:
         start = time.perf_counter()

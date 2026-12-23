@@ -12,8 +12,8 @@ from pathlib import Path
 from PIL import Image
 
 from encoder import DEFAULT_MODEL, Encoder
-from index_store import (build_index, frame_file, load_index, score_frames, search,
-                         top_moments)
+from index_store import build_index, frame_file, load_index, search
+from ordering import shortlist
 
 
 def run_index(args):
@@ -60,8 +60,8 @@ def search_and_verify(args, matrix, meta, encoder, queries):
     shortlists, timings = [], []
     for query in queries:
         start = time.perf_counter()
-        scores, _ = score_frames(matrix, meta, encoder.encode_texts([query["text"]]))
-        shortlists.append(top_moments(meta, (-scores[0]).argsort(kind="stable"), MOMENTS))
+        wanted, moments, _ = shortlist(matrix, meta, encoder, query["text"], MOMENTS)
+        shortlists.append((wanted, moments))
         timings.append(time.perf_counter() - start)
 
     verifier = Verifier(device=args.device)
@@ -69,9 +69,9 @@ def search_and_verify(args, matrix, meta, encoder, queries):
     if queries:  # warm-up, not timed
         verifier.probability(Image.open(frame_file(args.index, 0)).convert("RGB"), "a room")
     answers = []
-    for i, (query, moments) in enumerate(zip(queries, shortlists)):
+    for i, (query, (wanted, moments)) in enumerate(zip(queries, shortlists)):
         start = time.perf_counter()
-        best = check_moments(verifier, query["text"], moments,
+        best = check_moments(verifier, wanted, moments,
                              lambda f: Image.open(frame_file(args.index, f)).convert("RGB"))
         timings[i] += time.perf_counter() - start
         if best is None:

@@ -20,7 +20,8 @@ import torch
 from PIL import Image
 
 from encoder import Encoder
-from index_store import frame_file, load_index, score_frames, top_moments
+from index_store import frame_file, load_index
+from ordering import shortlist
 from verifier import CUTOFF, MAX_WIDTH, MOMENTS, Verifier, check_moments
 
 
@@ -82,10 +83,9 @@ def main():
 
     def answer(query):
         start = now()
-        scores, _ = score_frames(matrix, meta, encoder.encode_texts([query["text"]]))
-        moments = top_moments(meta, (-scores[0]).argsort(kind="stable"), MOMENTS)
+        wanted, moments, _ = shortlist(matrix, meta, encoder, query["text"], MOMENTS)
         shortlisted = now()
-        best = check_moments(verifier, query["text"], moments, open_frame)
+        best = check_moments(verifier, wanted, moments, open_frame)
         done = now()
         if best is None:
             result = {"id": query["id"], "status": "NOT_FOUND"}
@@ -95,16 +95,16 @@ def main():
         return result, shortlisted - start, done - shortlisted
 
     answer(queries[0])  # warm-up, not timed
-    shortlist, verify = [], []
+    shortlist_s, verify = [], []
     for number in range(args.passes):
         answers = []
         for query in queries:
             result, a, b = answer(query)
             answers.append(result)
-            shortlist.append(a)
+            shortlist_s.append(a)
             verify.append(b)
         print(f"Pass {number + 1} of {args.passes} done", flush=True)
-    total = np.array(shortlist) + np.array(verify)
+    total = np.array(shortlist_s) + np.array(verify)
     shares = [picture_model_share(verifier, open_frame(i * (len(meta["times_s"]) // 5)), "a person") for i in range(5)]
 
     frames_dir = Path(args.index) / "frames"
@@ -114,7 +114,7 @@ def main():
             ("Verifier picture width and moments", f"{MAX_WIDTH} px, {MOMENTS} moments, cut-off {CUTOFF}"),
             ("Cold start, one query", f"{cold:.1f} s"),
             ("Warm median", f"{np.median(total):.2f} s"), ("Warm p95", f"{np.percentile(total, 95):.2f} s"),
-            ("Part 1, shortlist (median)", f"{statistics.median(shortlist) * 1000:.0f} ms"),
+            ("Part 1, shortlist (median)", f"{statistics.median(shortlist_s) * 1000:.0f} ms"),
             ("Part 2, second model (median)", f"{statistics.median(verify):.2f} s"),
             ("One picture: reading it / total", f"{statistics.median(s[0] for s in shares):.2f} s / "
                                                 f"{statistics.median(s[1] for s in shares):.2f} s"),

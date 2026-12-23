@@ -20,3 +20,12 @@
 - **Decision:** Use the second model, although it is far slower and now wrongly rejects the fire hydrant (Q07).
 - **Agent mistake caught:** in a test with a stand-in model, the agent's first version returned invalid numbers
   without any error. It now stops with a clear message.
+
+## Checkpoint 4
+- **Instruction:** Handle "before" and "after", then speed up the slowest part without losing accuracy.
+- **Check:** Measured three picture widths with a rule fixed in advance. 960 pixels kept 19 of 24. 640 pixels was
+  faster but let a false match through (Q20).
+- **Decision:** Accepted 960, rejected 640.
+- **Challenging the agent:** I questioned its choice of 2 fps, because 1 fps had scored as well. We tested both with
+  the 384 model: 10 of 13 each, with 1 fps indexing in 28.7 s against 50.7 s. I kept 2 fps because short events, such
+  as Q13 at under a second, could fall between samples. See `stage3/fps_check.md`.

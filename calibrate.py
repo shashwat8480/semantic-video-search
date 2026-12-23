@@ -2,7 +2,7 @@
 
 Thresholds are chosen on stage3/calibration_queries.json only, then tested on the official queries.
 
-    python calibrate.py --videos videos --index index --queries queries.json --key answer_key.json --out stage3
+    python calibrate.py --index index --queries queries.json --key answer_key.json --out stage3
 """
 import argparse
 import gc
@@ -13,12 +13,13 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from PIL import Image
 
 from compare import is_correct
 from encoder import Encoder
-from frames import frame_at, list_videos
-from index_store import load_index, score_frames, top_moments
-from verifier import DEFAULT_VERIFIER, Verifier
+from index_store import frame_file, load_index
+from ordering import shortlist
+from verifier import DEFAULT_VERIFIER, MAX_WIDTH, Verifier
 
 SIGNALS = {
     "similarity": "SigLIP score of the best frame",
@@ -46,11 +47,12 @@ def separation(values, present):
 
 def main():
     parser = argparse.ArgumentParser()
-    for name in ("videos", "index", "queries", "key", "out"):
+    for name in ("index", "queries", "key", "out"):
         parser.add_argument(f"--{name}", required=True)
     parser.add_argument("--calibration", default="stage3/calibration_queries.json")
     parser.add_argument("--verifier", default=DEFAULT_VERIFIER)
     parser.add_argument("--top", type=int, default=3, help="moments the verifier looks at per query")
+    parser.add_argument("--width", type=int, default=MAX_WIDTH, help="picture width for the verifier")
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -64,28 +66,25 @@ def main():
 
     matrix, meta = load_index(args.index)
     encoder = Encoder(meta["model_id"], revision=meta["revision"])
-    scores, _ = score_frames(matrix, meta, encoder.encode_texts([r["text"] for r in rows]))
+    for row in rows:
+        row["checked_text"], row["moments"], s = shortlist(matrix, meta, encoder, row["text"], args.top)
+        row["similarity"] = float(s[np.isfinite(s)].max())
+        row["stand_out"] = float(s[np.isfinite(s)].max() - s[np.isfinite(s)].mean())
     del encoder  # free memory before loading the second model
     gc.collect()
     if torch.backends.mps.is_available():
         torch.mps.empty_cache()
-    for row, s in zip(rows, scores):
-        row["moments"] = top_moments(meta, (-s).argsort(kind="stable"), args.top)
-        row["similarity"] = float(s.max())
-        row["stand_out"] = float(s.max() - s.mean())
 
-    verifier = Verifier(args.verifier)
+    verifier = Verifier(args.verifier, width=args.width)
     print(f"Verifier {verifier.model_id} (version {verifier.revision}) on {verifier.device}")
-    paths = {p.stem: p for p in list_videos(args.videos)}
     images, timings = {}, []
     for number, row in enumerate(rows, 1):
         row["yes"] = []
         for f in row["moments"]:
             if f not in images:
-                images[f] = frame_at(paths[meta["video_ids"][f]], meta["times_s"][f])
-                images[f].thumbnail((1280, 1280))
+                images[f] = Image.open(frame_file(args.index, f)).convert("RGB")
             start = time.perf_counter()
-            row["yes"].append(round(verifier.probability(images[f], row["text"]), 4))
+            row["yes"].append(round(verifier.probability(images[f], row["checked_text"]), 4))
             timings.append(time.perf_counter() - start)
         row["verify_1"], row["verify_k"] = row["yes"][0], max(row["yes"])
         row["where"] = [f"{meta['video_ids'][f]}@{meta['times_s'][f]:g}" for f in row["moments"]]
@@ -97,7 +96,7 @@ def main():
     there, absent = [r for r in test if r["present"]], [r for r in test if not r["present"]]
     lines = ["# Choosing a rejection rule", "",
              f"Verifier: {verifier.model_id}, version {verifier.revision}, {verifier.device}, "
-             f"{statistics.median(timings):.2f} s per picture, {args.top} pictures per query.", "",
+             f"{statistics.median(timings):.2f} s per picture, {args.top} pictures per query, {args.width} px wide.", "",
              f"Cut-offs chosen on {len(train)} practice queries. Tested on the {len(test)} official ones.", "",
              "| Signal | Separation (practice) | Cut-off | Absent rejected (test) | Present kept (test) "
              "| Kept and right moment (test) |", "|---|---|---|---|---|---|"]
@@ -112,7 +111,7 @@ def main():
                      f"{sum(r[name] < cut for r in absent)} of {len(absent)} | {len(kept)} of {len(there)} | "
                      f"{right} of {len(there)} |")
     report = "\n".join(lines) + "\n"
-    tag = args.verifier.split("/")[-1]
+    tag = f"{args.verifier.split('/')[-1]}_{args.width}px"
     (out / f"calibration_{tag}.md").write_text(report, encoding="utf-8")
     (out / f"signals_{tag}.json").write_text(json.dumps(rows, indent=1), encoding="utf-8")
     print("\n" + report)

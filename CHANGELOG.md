@@ -16,3 +16,9 @@
 - 16 of 20 correct, was 12 of 20. A query now takes 7.7 s instead of 12 ms. `--no-verify` gives the old behaviour.
 - The index now also stores small pictures of the frames, so old indexes must be built again.
 - Added `calibrate.py`, `evaluate.py`, 30 practice queries and rejection tests.
+
+## Checkpoint 4
+- Questions with "before" or "after" are split and matched in order (`ordering.py`). 19 of 24 correct, was 18.
+- The second model now gets pictures 960 pixels wide instead of 1280, with its own cut-off of 0.37885. Warm median
+  4.89 s, was 8.08 s.
+- Added `benchmark.py`, `REPORT.md` and event-order tests.

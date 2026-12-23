@@ -1,0 +1,1406 @@
+[
+ {
+  "id": "C01",
+  "text": "an ATM in a waiting room",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "an ATM in a waiting room",
+  "moments": [
+   18,
+   61,
+   11
+  ],
+  "similarity": 0.12821143865585327,
+  "stand_out": 0.0859956294298172,
+  "yes": [
+   0.3497,
+   0.4389,
+   0.3784
+  ],
+  "verify_1": 0.3497,
+  "verify_k": 0.4389,
+  "where": [
+   "V1@9",
+   "V1@30.5",
+   "V1@5.5"
+  ]
+ },
+ {
+  "id": "C02",
+  "text": "a dog lying on the floor beside a pink bench",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a dog lying on the floor beside a pink bench",
+  "moments": [
+   44,
+   39,
+   48
+  ],
+  "similarity": 0.02085598185658455,
+  "stand_out": 0.05806742236018181,
+  "yes": [
+   0.2235,
+   0.2698,
+   0.2463
+  ],
+  "verify_1": 0.2235,
+  "verify_k": 0.2698,
+  "where": [
+   "V1@22",
+   "V1@19.5",
+   "V1@24"
+  ]
+ },
+ {
+  "id": "C03",
+  "text": "a magazine lying on a black bench",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a magazine lying on a black bench",
+  "moments": [
+   43,
+   47,
+   61
+  ],
+  "similarity": 0.05613771080970764,
+  "stand_out": 0.058876801282167435,
+  "yes": [
+   0.5634,
+   0.5638,
+   0.5633
+  ],
+  "verify_1": 0.5634,
+  "verify_k": 0.5638,
+  "where": [
+   "V1@21.5",
+   "V1@23.5",
+   "V1@30.5"
+  ]
+ },
+ {
+  "id": "C04",
+  "text": "a bright pink backpack on a black bench",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a bright pink backpack on a black bench",
+  "moments": [
+   39,
+   47,
+   55
+  ],
+  "similarity": 0.060085318982601166,
+  "stand_out": 0.06472081691026688,
+  "yes": [
+   0.4397,
+   0.4393,
+   0.4389
+  ],
+  "verify_1": 0.4397,
+  "verify_k": 0.4397,
+  "where": [
+   "V1@19.5",
+   "V1@23.5",
+   "V1@27.5"
+  ]
+ },
+ {
+  "id": "C05",
+  "text": "a tall metal rack beside glass double doors",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a tall metal rack beside glass double doors",
+  "moments": [
+   409,
+   375,
+   369
+  ],
+  "similarity": 0.06572235375642776,
+  "stand_out": 0.05842418968677521,
+  "yes": [
+   0.3214,
+   0.2949,
+   0.2948
+  ],
+  "verify_1": 0.3214,
+  "verify_k": 0.3214,
+  "where": [
+   "V4@24.5",
+   "V4@7.5",
+   "V4@4.5"
+  ]
+ },
+ {
+  "id": "C06",
+  "text": "a person in a wheelchair near glass doors",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a person in a wheelchair near glass doors",
+  "moments": [
+   44,
+   112,
+   79
+  ],
+  "similarity": 0.04152875766158104,
+  "stand_out": 0.028828464448451996,
+  "yes": [
+   0.4078,
+   0.3783,
+   0.47
+  ],
+  "verify_1": 0.4078,
+  "verify_k": 0.47,
+  "where": [
+   "V1@22",
+   "V1@56",
+   "V1@39.5"
+  ]
+ },
+ {
+  "id": "C07",
+  "text": "a picture of weighing scales hanging on a white wall",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a picture of weighing scales hanging on a white wall",
+  "moments": [
+   21,
+   41,
+   25
+  ],
+  "similarity": 0.08539814502000809,
+  "stand_out": 0.05066002160310745,
+  "yes": [
+   0.3777,
+   0.3215,
+   0.2948
+  ],
+  "verify_1": 0.3777,
+  "verify_k": 0.3777,
+  "where": [
+   "V1@10.5",
+   "V1@20.5",
+   "V1@12.5"
+  ]
+ },
+ {
+  "id": "C08",
+  "text": "an open umbrella in a waiting room",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "an open umbrella in a waiting room",
+  "moments": [
+   40,
+   68,
+   111
+  ],
+  "similarity": 0.10418396443128586,
+  "stand_out": 0.051949795335531235,
+  "yes": [
+   0.149,
+   0.1832,
+   0.1834
+  ],
+  "verify_1": 0.149,
+  "verify_k": 0.1834,
+  "where": [
+   "V1@20",
+   "V1@34",
+   "V1@55.5"
+  ]
+ },
+ {
+  "id": "C09",
+  "text": "a patterned suitcase on wheels",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a patterned suitcase on wheels",
+  "moments": [
+   22,
+   28,
+   3
+  ],
+  "similarity": 0.009819592349231243,
+  "stand_out": 0.021427450701594353,
+  "yes": [
+   0.3218,
+   0.2691,
+   0.202
+  ],
+  "verify_1": 0.3218,
+  "verify_k": 0.3218,
+  "where": [
+   "V1@11",
+   "V1@14",
+   "V1@1.5"
+  ]
+ },
+ {
+  "id": "C10",
+  "text": "a motorcycle parked between cars",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a motorcycle parked between cars",
+  "moments": [
+   186,
+   191,
+   182
+  ],
+  "similarity": 0.10975448787212372,
+  "stand_out": 0.11900089681148529,
+  "yes": [
+   0.2453,
+   0.2594,
+   0.1995
+  ],
+  "verify_1": 0.2453,
+  "verify_k": 0.2594,
+  "where": [
+   "V2@33",
+   "V2@35.5",
+   "V2@31"
+  ]
+ },
+ {
+  "id": "C11",
+  "text": "an orange lift machine among parked cars",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "an orange lift machine among parked cars",
+  "moments": [
+   122,
+   137,
+   146
+  ],
+  "similarity": 0.13531455397605896,
+  "stand_out": 0.12790299952030182,
+  "yes": [
+   0.4943,
+   0.4092,
+   0.441
+  ],
+  "verify_1": 0.4943,
+  "verify_k": 0.4943,
+  "where": [
+   "V2@1",
+   "V2@8.5",
+   "V2@13"
+  ]
+ },
+ {
+  "id": "C12",
+  "text": "a bright green SUV parked beside a lawn",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a bright green SUV parked beside a lawn",
+  "moments": [
+   187,
+   193,
+   205
+  ],
+  "similarity": 0.07885360717773438,
+  "stand_out": 0.1442708671092987,
+  "yes": [
+   0.1969,
+   0.2654,
+   0.2035
+  ],
+  "verify_1": 0.1969,
+  "verify_k": 0.2654,
+  "where": [
+   "V2@33.5",
+   "V2@36.5",
+   "V2@42.5"
+  ]
+ },
+ {
+  "id": "C13",
+  "text": "a dark red SUV parked beside a lawn",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a dark red SUV parked beside a lawn",
+  "moments": [
+   204,
+   192,
+   136
+  ],
+  "similarity": 0.11187011748552322,
+  "stand_out": 0.15787354111671448,
+  "yes": [
+   0.3503,
+   0.4381,
+   0.4381
+  ],
+  "verify_1": 0.3503,
+  "verify_k": 0.4381,
+  "where": [
+   "V2@42",
+   "V2@36",
+   "V2@8"
+  ]
+ },
+ {
+  "id": "C14",
+  "text": "a police car with flashing lights",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a police car with flashing lights",
+  "moments": [
+   237,
+   166,
+   187
+  ],
+  "similarity": 0.030193785205483437,
+  "stand_out": 0.050515316426754,
+  "yes": [
+   0.1839,
+   0.1489,
+   0.1331
+  ],
+  "verify_1": 0.1839,
+  "verify_k": 0.1839,
+  "where": [
+   "V2@58.5",
+   "V2@23",
+   "V2@33.5"
+  ]
+ },
+ {
+  "id": "C15",
+  "text": "a blue SUV in the foreground of a parking lot",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a blue SUV in the foreground of a parking lot",
+  "moments": [
+   197,
+   193,
+   203
+  ],
+  "similarity": 0.13961635529994965,
+  "stand_out": 0.13011716306209564,
+  "yes": [
+   0.438,
+   0.469,
+   0.5227
+  ],
+  "verify_1": 0.438,
+  "verify_k": 0.5227,
+  "where": [
+   "V2@38.5",
+   "V2@36.5",
+   "V2@41.5"
+  ]
+ },
+ {
+  "id": "C16",
+  "text": "an orange lift machine with a person standing in its raised basket",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "an orange lift machine with a person standing in its raised basket",
+  "moments": [
+   216,
+   220,
+   227
+  ],
+  "similarity": 0.08774695545434952,
+  "stand_out": 0.06975343823432922,
+  "yes": [
+   0.3219,
+   0.3218,
+   0.322
+  ],
+  "verify_1": 0.3219,
+  "verify_k": 0.322,
+  "where": [
+   "V2@48",
+   "V2@50",
+   "V2@53.5"
+  ]
+ },
+ {
+  "id": "C17",
+  "text": "a basketball backboard hanging above a gym",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a basketball backboard hanging above a gym",
+  "moments": [
+   344,
+   241,
+   323
+  ],
+  "similarity": 0.1107914075255394,
+  "stand_out": 0.08172430098056793,
+  "yes": [
+   0.408,
+   0.5029,
+   0.4388
+  ],
+  "verify_1": 0.408,
+  "verify_k": 0.5029,
+  "where": [
+   "V3@52",
+   "V3@0.5",
+   "V3@41.5"
+  ]
+ },
+ {
+  "id": "C18",
+  "text": "people playing basketball in a gym",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "people playing basketball in a gym",
+  "moments": [
+   333,
+   346,
+   340
+  ],
+  "similarity": 0.1337585747241974,
+  "stand_out": 0.07819055020809174,
+  "yes": [
+   0.3782,
+   0.3495,
+   0.2956
+  ],
+  "verify_1": 0.3782,
+  "verify_k": 0.3782,
+  "where": [
+   "V3@46.5",
+   "V3@53",
+   "V3@50"
+  ]
+ },
+ {
+  "id": "C19",
+  "text": "a stage at the end of a gym",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a stage at the end of a gym",
+  "moments": [
+   344,
+   310,
+   339
+  ],
+  "similarity": 0.16239027678966522,
+  "stand_out": 0.10419592261314392,
+  "yes": [
+   0.3215,
+   0.3493,
+   0.3499
+  ],
+  "verify_1": 0.3215,
+  "verify_k": 0.3499,
+  "where": [
+   "V3@52",
+   "V3@35",
+   "V3@49.5"
+  ]
+ },
+ {
+  "id": "C20",
+  "text": "a person lying down on red bleachers",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a person lying down on red bleachers",
+  "moments": [
+   217,
+   222,
+   228
+  ],
+  "similarity": 0.061577871441841125,
+  "stand_out": 0.04037392511963844,
+  "yes": [
+   0.0536,
+   0.0538,
+   0.0861
+  ],
+  "verify_1": 0.0536,
+  "verify_k": 0.0861,
+  "where": [
+   "V2@48.5",
+   "V2@51",
+   "V2@54"
+  ]
+ },
+ {
+  "id": "C21",
+  "text": "a long table covered with a black cloth near bleachers",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a long table covered with a black cloth near bleachers",
+  "moments": [
+   272,
+   328,
+   287
+  ],
+  "similarity": 0.09010326862335205,
+  "stand_out": 0.04840902239084244,
+  "yes": [
+   0.3216,
+   0.295,
+   0.3213
+  ],
+  "verify_1": 0.3216,
+  "verify_k": 0.3216,
+  "where": [
+   "V3@16",
+   "V3@44",
+   "V3@23.5"
+  ]
+ },
+ {
+  "id": "C22",
+  "text": "a table covered with a red cloth in a gym",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a table covered with a red cloth in a gym",
+  "moments": [
+   344,
+   241,
+   271
+  ],
+  "similarity": 0.09408805519342422,
+  "stand_out": 0.07040771096944809,
+  "yes": [
+   0.2459,
+   0.321,
+   0.2957
+  ],
+  "verify_1": 0.2459,
+  "verify_k": 0.321,
+  "where": [
+   "V3@52",
+   "V3@0.5",
+   "V3@15.5"
+  ]
+ },
+ {
+  "id": "C23",
+  "text": "a man in a grey long-sleeved shirt and track pants with white stripes",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a man in a grey long-sleeved shirt and track pants with white stripes",
+  "moments": [
+   231,
+   190,
+   237
+  ],
+  "similarity": 0.05587922781705856,
+  "stand_out": 0.042774174362421036,
+  "yes": [
+   0.1659,
+   0.2309,
+   0.1489
+  ],
+  "verify_1": 0.1659,
+  "verify_k": 0.2309,
+  "where": [
+   "V2@55.5",
+   "V2@35",
+   "V2@58.5"
+  ]
+ },
+ {
+  "id": "C24",
+  "text": "an open locker with clothes inside",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "an open locker with clothes inside",
+  "moments": [
+   409,
+   398,
+   385
+  ],
+  "similarity": 0.10005773603916168,
+  "stand_out": 0.08560247719287872,
+  "yes": [
+   0.3212,
+   0.3214,
+   0.3214
+  ],
+  "verify_1": 0.3212,
+  "verify_k": 0.3214,
+  "where": [
+   "V4@24.5",
+   "V4@19",
+   "V4@12.5"
+  ]
+ },
+ {
+  "id": "C25",
+  "text": "a grey trash can next to a folding table",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a grey trash can next to a folding table",
+  "moments": [
+   367,
+   375,
+   438
+  ],
+  "similarity": 0.04809882491827011,
+  "stand_out": 0.05227402597665787,
+  "yes": [
+   0.3492,
+   0.2697,
+   0.3213
+  ],
+  "verify_1": 0.3492,
+  "verify_k": 0.3492,
+  "where": [
+   "V4@3.5",
+   "V4@7.5",
+   "V4@39"
+  ]
+ },
+ {
+  "id": "C26",
+  "text": "a man in an orange safety vest beside lockers",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a man in an orange safety vest beside lockers",
+  "moments": [
+   375,
+   369,
+   386
+  ],
+  "similarity": 0.10332357883453369,
+  "stand_out": 0.09167473018169403,
+  "yes": [
+   0.2025,
+   0.2235,
+   0.1829
+  ],
+  "verify_1": 0.2025,
+  "verify_k": 0.2235,
+  "where": [
+   "V4@7.5",
+   "V4@4.5",
+   "V4@13"
+  ]
+ },
+ {
+  "id": "C27",
+  "text": "a black coat hanging over a chair",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "a black coat hanging over a chair",
+  "moments": [
+   29,
+   25,
+   105
+  ],
+  "similarity": 0.045532047748565674,
+  "stand_out": 0.04300948604941368,
+  "yes": [
+   0.3499,
+   0.3497,
+   0.3795
+  ],
+  "verify_1": 0.3499,
+  "verify_k": 0.3795,
+  "where": [
+   "V1@14.5",
+   "V1@12.5",
+   "V1@52.5"
+  ]
+ },
+ {
+  "id": "C28",
+  "text": "a woman in a red dress buying snacks",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a woman in a red dress buying snacks",
+  "moments": [
+   216,
+   220,
+   238
+  ],
+  "similarity": 0.04714513570070267,
+  "stand_out": 0.07129600644111633,
+  "yes": [
+   0.0607,
+   0.0539,
+   0.0605
+  ],
+  "verify_1": 0.0607,
+  "verify_k": 0.0607,
+  "where": [
+   "V2@48",
+   "V2@50",
+   "V2@59"
+  ]
+ },
+ {
+  "id": "C29",
+  "text": "an orange box of snacks under a table",
+  "set": "calibration",
+  "present": true,
+  "checked_text": "an orange box of snacks under a table",
+  "moments": [
+   469,
+   371,
+   438
+  ],
+  "similarity": 0.07211107015609741,
+  "stand_out": 0.09749925136566162,
+  "yes": [
+   0.4693,
+   0.3781,
+   0.4383
+  ],
+  "verify_1": 0.4693,
+  "verify_k": 0.4693,
+  "where": [
+   "V4@54.5",
+   "V4@5.5",
+   "V4@39"
+  ]
+ },
+ {
+  "id": "C30",
+  "text": "a bowl of fresh fruit on a folding table in a hallway",
+  "set": "calibration",
+  "present": false,
+  "checked_text": "a bowl of fresh fruit on a folding table in a hallway",
+  "moments": [
+   361,
+   438,
+   444
+  ],
+  "similarity": 0.09445637464523315,
+  "stand_out": 0.08956518769264221,
+  "yes": [
+   0.4386,
+   0.3492,
+   0.4385
+  ],
+  "verify_1": 0.4386,
+  "verify_k": 0.4386,
+  "where": [
+   "V4@0.5",
+   "V4@39",
+   "V4@42"
+  ]
+ },
+ {
+  "id": "Q01",
+  "text": "Find the indoor waiting area with several rows of benches.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the indoor waiting area with several rows of benches",
+  "moments": [
+   55,
+   118,
+   11
+  ],
+  "similarity": 0.15444883704185486,
+  "stand_out": 0.06620298326015472,
+  "yes": [
+   0.5634,
+   0.5632,
+   0.5634
+  ],
+  "verify_1": 0.5634,
+  "verify_k": 0.5634,
+  "where": [
+   "V1@27.5",
+   "V1@59",
+   "V1@5.5"
+  ]
+ },
+ {
+  "id": "Q02",
+  "text": "Show a large white bus passing through the foreground of a parking lot.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a large white bus passing through the foreground of a parking lot",
+  "moments": [
+   159,
+   154,
+   163
+  ],
+  "similarity": 0.17957934737205505,
+  "stand_out": 0.16338345408439636,
+  "yes": [
+   0.5009,
+   0.5638,
+   0.4085
+  ],
+  "verify_1": 0.5009,
+  "verify_k": 0.5638,
+  "where": [
+   "V2@19.5",
+   "V2@17",
+   "V2@21.5"
+  ]
+ },
+ {
+  "id": "Q03",
+  "text": "Find someone riding a bicycle between parked cars.",
+  "set": "test",
+  "present": true,
+  "checked_text": "someone riding a bicycle between parked cars",
+  "moments": [
+   185,
+   189,
+   181
+  ],
+  "similarity": 0.17945224046707153,
+  "stand_out": 0.17683222889900208,
+  "yes": [
+   0.6177,
+   0.593,
+   0.5329
+  ],
+  "verify_1": 0.6177,
+  "verify_k": 0.6177,
+  "where": [
+   "V2@32.5",
+   "V2@34.5",
+   "V2@30.5"
+  ]
+ },
+ {
+  "id": "Q04",
+  "text": "Find a person seated on a pink or red bench near a window.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a person seated on a pink or red bench near a window",
+  "moments": [
+   44,
+   39,
+   55
+  ],
+  "similarity": 0.107821986079216,
+  "stand_out": 0.07822368294000626,
+  "yes": [
+   0.4699,
+   0.4701,
+   0.4386
+  ],
+  "verify_1": 0.4699,
+  "verify_k": 0.4701,
+  "where": [
+   "V1@22",
+   "V1@19.5",
+   "V1@27.5"
+  ]
+ },
+ {
+  "id": "Q05",
+  "text": "Show a pedestrian walking left across the foreground after the bus and bicycle are gone.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a pedestrian walking left across the foreground",
+  "moments": [
+   233,
+   238,
+   223
+  ],
+  "similarity": 0.13518396019935608,
+  "stand_out": 0.059052808773743,
+  "yes": [
+   0.4081,
+   0.4391,
+   0.4387
+  ],
+  "verify_1": 0.4081,
+  "verify_k": 0.4391,
+  "where": [
+   "V2@56.5",
+   "V2@59",
+   "V2@51.5"
+  ]
+ },
+ {
+  "id": "Q06",
+  "text": "Find a camouflage-pattern backpack resting on a black bench.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a camouflage-pattern backpack resting on a black bench",
+  "moments": [
+   29,
+   25,
+   55
+  ],
+  "similarity": 0.03832489252090454,
+  "stand_out": 0.05793428421020508,
+  "yes": [
+   0.4389,
+   0.4082,
+   0.4395
+  ],
+  "verify_1": 0.4389,
+  "verify_k": 0.4395,
+  "where": [
+   "V1@14.5",
+   "V1@12.5",
+   "V1@27.5"
+  ]
+ },
+ {
+  "id": "Q07",
+  "text": "Show a small red fire hydrant on grass at the edge of a parking lot.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a small red fire hydrant on grass at the edge of a parking lot",
+  "moments": [
+   136,
+   203,
+   192
+  ],
+  "similarity": 0.13155412673950195,
+  "stand_out": 0.15953007340431213,
+  "yes": [
+   0.2207,
+   0.2818,
+   0.2174
+  ],
+  "verify_1": 0.2207,
+  "verify_k": 0.2818,
+  "where": [
+   "V2@8",
+   "V2@41.5",
+   "V2@36"
+  ]
+ },
+ {
+  "id": "Q08",
+  "text": "Find the silver drink dispensers on a table near the gym bleachers.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the silver drink dispensers on a table near the gym bleachers",
+  "moments": [
+   344,
+   325,
+   337
+  ],
+  "similarity": 0.08760075271129608,
+  "stand_out": 0.04008633643388748,
+  "yes": [
+   0.3788,
+   0.2955,
+   0.3218
+  ],
+  "verify_1": 0.3788,
+  "verify_k": 0.3788,
+  "where": [
+   "V3@52",
+   "V3@42.5",
+   "V3@48.5"
+  ]
+ },
+ {
+  "id": "Q09",
+  "text": "Find the orange snack packets on a folding table near lockers.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the orange snack packets on a folding table near lockers",
+  "moments": [
+   371,
+   470,
+   438
+  ],
+  "similarity": 0.13923048973083496,
+  "stand_out": 0.10707923024892807,
+  "yes": [
+   0.378,
+   0.4693,
+   0.4385
+  ],
+  "verify_1": 0.378,
+  "verify_k": 0.4693,
+  "where": [
+   "V4@5.5",
+   "V4@55",
+   "V4@39"
+  ]
+ },
+ {
+  "id": "Q10",
+  "text": "Show a person in a red top standing on the wooden gym floor to the left of the entire block of chairs.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a person in a red top standing on the wooden gym floor to the left of the entire block of chairs",
+  "moments": [
+   242,
+   339,
+   252
+  ],
+  "similarity": 0.18089833855628967,
+  "stand_out": 0.11414866149425507,
+  "yes": [
+   0.4391,
+   0.3497,
+   0.3784
+  ],
+  "verify_1": 0.4391,
+  "verify_k": 0.4391,
+  "where": [
+   "V3@1",
+   "V3@49.5",
+   "V3@6"
+  ]
+ },
+ {
+  "id": "Q11",
+  "text": "Find a person in a black jacket, green shoes and a high bun bending over a bag on the floor.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a person in a black jacket, green shoes and a high bun bending over a bag on the floor",
+  "moments": [
+   25,
+   45,
+   55
+  ],
+  "similarity": 0.07215863466262817,
+  "stand_out": 0.04585742950439453,
+  "yes": [
+   0.3211,
+   0.2692,
+   0.2954
+  ],
+  "verify_1": 0.3211,
+  "verify_k": 0.3211,
+  "where": [
+   "V1@12.5",
+   "V1@22.5",
+   "V1@27.5"
+  ]
+ },
+ {
+  "id": "Q12",
+  "text": "Find someone in light blue reaching toward the drinks on the table next to the gym bleachers.",
+  "set": "test",
+  "present": true,
+  "checked_text": "someone in light blue reaching toward the drinks on the table next to the gym bleachers",
+  "moments": [
+   339,
+   345,
+   283
+  ],
+  "similarity": 0.1331508606672287,
+  "stand_out": 0.06073644757270813,
+  "yes": [
+   0.27,
+   0.4389,
+   0.3789
+  ],
+  "verify_1": 0.27,
+  "verify_k": 0.4389,
+  "where": [
+   "V3@49.5",
+   "V3@52.5",
+   "V3@21.5"
+  ]
+ },
+ {
+  "id": "Q13",
+  "text": "Find a person in a blue shirt getting up from the chair behind the snack table.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a person in a blue shirt getting up from the chair behind the snack table",
+  "moments": [
+   387,
+   368,
+   375
+  ],
+  "similarity": 0.1256970763206482,
+  "stand_out": 0.08791931718587875,
+  "yes": [
+   0.4388,
+   0.3783,
+   0.4079
+  ],
+  "verify_1": 0.4388,
+  "verify_k": 0.4388,
+  "where": [
+   "V4@13.5",
+   "V4@4",
+   "V4@7.5"
+  ]
+ },
+ {
+  "id": "Q14",
+  "text": "Show a cyclist riding across the wooden floor of the gym.",
+  "set": "test",
+  "present": false,
+  "checked_text": "a cyclist riding across the wooden floor of the gym",
+  "moments": [
+   242,
+   348,
+   339
+  ],
+  "similarity": 0.11243147403001785,
+  "stand_out": 0.09982332587242126,
+  "yes": [
+   0.1826,
+   0.12,
+   0.2466
+  ],
+  "verify_1": 0.1826,
+  "verify_k": 0.2466,
+  "where": [
+   "V3@1",
+   "V3@54",
+   "V3@49.5"
+  ]
+ },
+ {
+  "id": "Q15",
+  "text": "Show the small freestanding sign on a slim black pole beside the pale wall in the waiting room.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the small freestanding sign on a slim black pole beside the pale wall in the waiting room",
+  "moments": [
+   17,
+   74,
+   40
+  ],
+  "similarity": 0.09020670503377914,
+  "stand_out": 0.07279636710882187,
+  "yes": [
+   0.4381,
+   0.4323,
+   0.3803
+  ],
+  "verify_1": 0.4381,
+  "verify_k": 0.4381,
+  "where": [
+   "V1@8.5",
+   "V1@37",
+   "V1@20"
+  ]
+ },
+ {
+  "id": "Q16",
+  "text": "Find a bright yellow school bus driving past the parked cars.",
+  "set": "test",
+  "present": false,
+  "checked_text": "a bright yellow school bus driving past the parked cars",
+  "moments": [
+   162,
+   152,
+   157
+  ],
+  "similarity": 0.1254282295703888,
+  "stand_out": 0.14660562574863434,
+  "yes": [
+   0.2414,
+   0.224,
+   0.2464
+  ],
+  "verify_1": 0.2414,
+  "verify_k": 0.2464,
+  "where": [
+   "V2@21",
+   "V2@16",
+   "V2@18.5"
+  ]
+ },
+ {
+  "id": "Q17",
+  "text": "Show a light-colored handbag on a black bench beside a seated person wearing a light top.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a light-colored handbag on a black bench beside a seated person wearing a light top",
+  "moments": [
+   39,
+   44,
+   24
+  ],
+  "similarity": 0.07764717936515808,
+  "stand_out": 0.07024452835321426,
+  "yes": [
+   0.4701,
+   0.4699,
+   0.469
+  ],
+  "verify_1": 0.4701,
+  "verify_k": 0.4701,
+  "where": [
+   "V1@19.5",
+   "V1@22",
+   "V1@12"
+  ]
+ },
+ {
+  "id": "Q18",
+  "text": "Find a person in the locker-lined hallway wearing a bright yellow motorcycle helmet.",
+  "set": "test",
+  "present": false,
+  "checked_text": "a person in the locker-lined hallway wearing a bright yellow motorcycle helmet",
+  "moments": [
+   394,
+   409,
+   374
+  ],
+  "similarity": 0.1450827270746231,
+  "stand_out": 0.09920208156108856,
+  "yes": [
+   0.1649,
+   0.1649,
+   0.1198
+  ],
+  "verify_1": 0.1649,
+  "verify_k": 0.1649,
+  "where": [
+   "V4@17",
+   "V4@24.5",
+   "V4@7"
+  ]
+ },
+ {
+  "id": "Q19",
+  "text": "Show an exchange across the snack table as the customer in dark sunglasses reaches toward the seller.",
+  "set": "test",
+  "present": true,
+  "checked_text": "an exchange across the snack table as the customer in dark sunglasses reaches toward the seller",
+  "moments": [
+   387,
+   369,
+   463
+  ],
+  "similarity": 0.1216583251953125,
+  "stand_out": 0.07825970649719238,
+  "yes": [
+   0.3496,
+   0.2949,
+   0.4389
+  ],
+  "verify_1": 0.3496,
+  "verify_k": 0.4389,
+  "where": [
+   "V4@13.5",
+   "V4@4.5",
+   "V4@51.5"
+  ]
+ },
+ {
+  "id": "Q20",
+  "text": "Find a red bicycle parked beside the pink bench in the waiting room.",
+  "set": "test",
+  "present": false,
+  "checked_text": "a red bicycle parked beside the pink bench in the waiting room",
+  "moments": [
+   55,
+   39,
+   74
+  ],
+  "similarity": 0.06995399296283722,
+  "stand_out": 0.058321185410022736,
+  "yes": [
+   0.3513,
+   0.321,
+   0.3752
+  ],
+  "verify_1": 0.3513,
+  "verify_k": 0.3752,
+  "where": [
+   "V1@27.5",
+   "V1@19.5",
+   "V1@37"
+  ]
+ },
+ {
+  "id": "Q21",
+  "text": "Find a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway.",
+  "set": "test",
+  "present": true,
+  "checked_text": "a pedestrian wearing dark clothes, visible to the left of the red SUV on the same driveway",
+  "moments": [
+   237,
+   218,
+   223
+  ],
+  "similarity": 0.17753426730632782,
+  "stand_out": 0.13737355172634125,
+  "yes": [
+   0.3497,
+   0.295,
+   0.3223
+  ],
+  "verify_1": 0.3497,
+  "verify_k": 0.3497,
+  "where": [
+   "V2@58.5",
+   "V2@49",
+   "V2@51.5"
+  ]
+ },
+ {
+  "id": "Q22",
+  "text": "Show the bus crossing in front of the orange lift, before the cyclist appears.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the bus crossing in front of the orange lift",
+  "moments": [
+   153,
+   159,
+   148
+  ],
+  "similarity": 0.13317039608955383,
+  "stand_out": 0.062163395110611655,
+  "yes": [
+   0.3498,
+   0.2955,
+   0.3778
+  ],
+  "verify_1": 0.3498,
+  "verify_k": 0.3778,
+  "where": [
+   "V2@16.5",
+   "V2@19.5",
+   "V2@14"
+  ]
+ },
+ {
+  "id": "Q23",
+  "text": "After bending down over a black bag, show the customer upright again with the bag on their shoulder at the snack table.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the customer upright again with the bag on their shoulder at the snack table",
+  "moments": [
+   438,
+   447,
+   465
+  ],
+  "similarity": 0.09794314205646515,
+  "stand_out": 0.0418325161694416,
+  "yes": [
+   0.3216,
+   0.3493,
+   0.4082
+  ],
+  "verify_1": 0.3216,
+  "verify_k": 0.4082,
+  "where": [
+   "V4@39",
+   "V4@43.5",
+   "V4@52.5"
+  ]
+ },
+ {
+  "id": "Q24",
+  "text": "Show the dark-clothed person walking left across the open gym floor toward the drinks table after someone in light blue has arrived there.",
+  "set": "test",
+  "present": true,
+  "checked_text": "the dark-clothed person walking left across the open gym floor toward the drinks table",
+  "moments": [
+   348,
+   340,
+   317
+  ],
+  "similarity": 0.132368266582489,
+  "stand_out": 0.033029861474300135,
+  "yes": [
+   0.3492,
+   0.4388,
+   0.3782
+  ],
+  "verify_1": 0.3492,
+  "verify_k": 0.4388,
+  "where": [
+   "V3@54",
+   "V3@50",
+   "V3@38.5"
+  ]
+ }
+]

@@ -3,9 +3,12 @@
 Type a question in plain English and get back the video and the second where it happens, or
 `NOT_FOUND` when nothing in the videos matches.
 
+**Current result:** 19 of 24 public queries correct, 4.89 s per query. The two-page summary is in
+[REPORT.md](REPORT.md).
+
 ## Setup
 
-Python 3.10 or newer. The first run downloads the model from Hugging Face.
+Python 3.10 or newer. The first run downloads two models from Hugging Face (about 3 GB).
 
 ```bash
 python3 -m venv .venv
@@ -25,8 +28,9 @@ python main.py search --index index --queries queries.json --out answers.json
 Other tools:
 
 ```bash
-python evaluate.py --before stage3/baseline_answers.json --after answers.json --key answer_key.json --out stage3/results.md
-python calibrate.py --videos videos --index index --queries queries.json --key answer_key.json --out stage3
+python evaluate.py --before stage4/baseline/answers.json --after answers.json --key answer_key.json --out stage4/results.md
+python benchmark.py --index index --queries queries.json --out stage4/final
+python calibrate.py --index index --queries queries.json --key answer_key.json --out stage4 --width 960
 python compare.py --videos videos --queries queries.json --key answer_key.json --before index_baseline --after index --out stage2/final --show Q10 Q11 Q12 Q13
 python contact_sheet.py --videos videos --queries queries.json --answers answers.json --out contact_sheet.jpg
 python experiments.py --videos videos --queries queries.json --key answer_key.json --out stage1/results.md
@@ -39,12 +43,14 @@ python -m unittest discover tests
 2. **Encode:** SigLIP 2 turns each frame into a vector (`google/siglip2-base-patch16-384`, 384x384 input).
 3. **Save:** vectors go to `index/embeddings.npy`; video IDs, times and model version go to `index/meta.json`.
    Each frame is also saved as a small picture, so searching never needs the videos.
-4. **Shortlist:** the question becomes a vector too, and SigLIP 2 picks the 3 closest moments.
-5. **Check:** a small vision-language model (`Qwen/Qwen3.5-0.8B`) looks at each one and says how sure it
-   is that the picture shows everything in the question. The most convincing moment is returned. If none
-   reaches 0.38, the answer is `NOT_FOUND`.
+4. **Split:** a question with "before" or "after" is split into the event we want and the other event
+   (`ordering.py`). Their times decide which frames can match.
+5. **Shortlist:** the question becomes a vector too, and SigLIP 2 picks the 3 closest moments.
+6. **Check:** a small vision-language model (`Qwen/Qwen3.5-0.8B`) looks at each one, 960 pixels wide, and says how
+   sure it is that the picture shows everything in the question. The most convincing moment is returned. If none
+   reaches 0.379, the answer is `NOT_FOUND`.
 
-`python main.py search ... --no-verify` skips step 5. It is fast, but always answers `FOUND`.
+`python main.py search ... --no-verify` skips steps 4 and 6. It is fast, but always answers `FOUND`.
 
 ## Design choices
 
@@ -58,6 +64,22 @@ python -m unittest discover tests
   16:9 frame. We resize the full frame instead, which squashes it slightly.
 - **No vector database:** a few hundred frames need one small matrix multiplication.
 - **Query cleaning:** command words such as "Find" and "Show me" are removed, for any query.
+
+## Results (Checkpoint 4)
+
+| | Before | After |
+|---|---|---|
+| All correct | 18 of 24 | **19 of 24** |
+| False matches rejected | 4 of 4 | 4 of 4 |
+| Genuine matches lost | 3 of 20 | 2 of 20 |
+| Warm median / p95 | 8.08 s / 8.41 s | **4.89 s / 5.24 s** |
+| Cold start, one query | 31.7 s | 24.8 s |
+
+Every answer: [stage4/results.md](stage4/results.md). Timings: [before](stage4/baseline/benchmark.md),
+[after](stage4/final/benchmark.md). Prediction: [stage4/PREDICTION.md](stage4/PREDICTION.md). Method, trade-offs and
+failure analyses: [REPORT.md](REPORT.md).
+
+![Answer for each query](contact_sheet.jpg)
 
 ## Results (Checkpoint 3)
 
@@ -74,7 +96,7 @@ python -m unittest discover tests
 Every answer: [stage3/results.md](stage3/results.md). MacBook Air M1, `mps`. Indexing took 58.13 s and the
 saved pictures add about 100 MB.
 
-![Answer for each query](contact_sheet.jpg)
+![Answer for each query](stage3/contact_sheet.jpg)
 
 ### The rejection rule and how we chose it
 
@@ -158,8 +180,8 @@ which is only for ranking.
 ## Known limits of this version
 
 - It can reject real matches with small details, such as the fire hydrant.
-- Each frame is judged alone, so words like "after" and "walking left" are not really understood.
-- Checking three pictures takes about 8 seconds per question.
+- Only "before" and "after" are understood. Direction, such as "walking left", is not.
+- Checking three pictures takes about 5 seconds per question.
 - Each frame becomes one vector, so very small objects can still be missed.
 
 ## Checkpoint 1: baseline (256x256 input, 2 videos, 5 queries)
